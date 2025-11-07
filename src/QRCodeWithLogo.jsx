@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import QRCodeStyling from "qr-code-styling";
+import { SIMPLE_QR_DEFAULTS, SIMPLE_UI_LABELS } from "./constant";
 
 const QRCodeWithLogo = ({ 
-  data: initialData = "https://example.com", 
-  logoUrl: initialLogoUrl = "https://ik.imagekit.io/gqiglcuwm/logo-icon-60x60.png?updatedAt=1761738648830" 
+  data: initialData = SIMPLE_QR_DEFAULTS.data,
+  logoUrl: initialLogoUrl = SIMPLE_QR_DEFAULTS.logoUrl
 }) => {
   // State for all dynamic properties
   const [config, setConfig] = useState({
     data: initialData,
     logoUrl: initialLogoUrl,
-    width: 400,
-    height: 400,
-    dotsColor: "#000000",
-    backgroundColor: "#ffffff",
-    dotType: "rounded",
-    cornerSquareType: "extra-rounded",
-    cornerSquareColor: "#000000",
-    cornerDotColor: "#1a1a1a",
-    logoMargin: 5,
-    gradientType: "radial",
-    gradientRotation: 0,
-    gradientColor1: "#000000",
-    gradientColor2: "#4b5563",
-    useGradient: true
+    width: SIMPLE_QR_DEFAULTS.width,
+    height: SIMPLE_QR_DEFAULTS.height,
+    dotsColor: SIMPLE_QR_DEFAULTS.dotsColor,
+    backgroundColor: SIMPLE_QR_DEFAULTS.backgroundColor,
+    dotType: SIMPLE_QR_DEFAULTS.dotType,
+    cornerSquareType: SIMPLE_QR_DEFAULTS.cornerSquareType,
+    cornerSquareColor: SIMPLE_QR_DEFAULTS.cornerSquareColor,
+    cornerDotColor: SIMPLE_QR_DEFAULTS.cornerDotColor,
+    logoMargin: SIMPLE_QR_DEFAULTS.logoMargin,
+    gradientType: SIMPLE_QR_DEFAULTS.gradientType,
+    gradientRotation: SIMPLE_QR_DEFAULTS.gradientRotation,
+    gradientColor1: SIMPLE_QR_DEFAULTS.gradientColor1,
+    gradientColor2: SIMPLE_QR_DEFAULTS.gradientColor2,
+    useGradient: SIMPLE_QR_DEFAULTS.useGradient,
+    enableLogo: SIMPLE_QR_DEFAULTS.enableLogo
   });
 
   const qrRef = useRef(null);
@@ -30,11 +32,10 @@ const QRCodeWithLogo = ({
 
   // Initialize QR code
   useEffect(() => {
-    qrCode.current = new QRCodeStyling({
+    const qrOptions = {
       width: config.width,
       height: config.height,
       data: config.data,
-      image: config.logoUrl,
       dotsOptions: {
         color: config.useGradient ? undefined : config.dotsColor,
         type: config.dotType,
@@ -50,10 +51,6 @@ const QRCodeWithLogo = ({
       backgroundOptions: {
         color: config.backgroundColor,
       },
-      imageOptions: {
-        crossOrigin: "anonymous",
-        margin: config.logoMargin,
-      },
       cornersSquareOptions: {
         type: config.cornerSquareType,
         color: config.cornerSquareColor,
@@ -61,7 +58,18 @@ const QRCodeWithLogo = ({
       cornersDotOptions: {
         color: config.cornerDotColor,
       },
-    });
+    };
+
+    // Only add image and imageOptions if logo is enabled
+    if (config.enableLogo && config.logoUrl) {
+      qrOptions.image = config.logoUrl;
+      qrOptions.imageOptions = {
+        crossOrigin: "anonymous",
+        margin: config.logoMargin,
+      };
+    }
+
+    qrCode.current = new QRCodeStyling(qrOptions);
 
     if (qrRef.current) {
       qrRef.current.innerHTML = "";
@@ -121,7 +129,7 @@ const QRCodeWithLogo = ({
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Data/URL
+                      {SIMPLE_UI_LABELS.DATA_URL}
                     </label>
                     <textarea
                       value={config.data}
@@ -135,7 +143,7 @@ const QRCodeWithLogo = ({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Width
+                        {SIMPLE_UI_LABELS.WIDTH}
                       </label>
                       <input
                         type="number"
@@ -150,7 +158,7 @@ const QRCodeWithLogo = ({
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Height
+                        {SIMPLE_UI_LABELS.HEIGHT}
                       </label>
                       <input
                         type="number"
@@ -174,10 +182,38 @@ const QRCodeWithLogo = ({
                 </h3>
 
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Upload Logo
+                  {/* Enable/Disable Logo Toggle */}
+                  <div className="flex items-center space-x-3 p-4 bg-purple-50 rounded-lg">
+                    <input
+                      type="checkbox"
+                      id="enableLogoSimple"
+                      checked={config.enableLogo}
+                      onChange={(e) => handleConfigChange("enableLogo", e.target.checked)}
+                      className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 focus:ring-2"
+                    />
+                    <label
+                      htmlFor="enableLogoSimple"
+                      className="text-sm font-medium text-gray-700"
+                    >
+                      Enable Logo in QR Code
                     </label>
+                    <div className="ml-auto">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        config.enableLogo 
+                          ? "bg-green-100 text-green-800" 
+                          : "bg-gray-100 text-gray-800"
+                      }`}>
+                        {config.enableLogo ? "Enabled" : "Disabled"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {config.enableLogo && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Upload Logo
+                        </label>
                     <input
                       type="file"
                       accept="image/*"
@@ -214,6 +250,8 @@ const QRCodeWithLogo = ({
                       className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
                     />
                   </div>
+                    </>
+                  )}
                 </div>
               </div>
 

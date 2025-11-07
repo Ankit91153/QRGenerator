@@ -1,12 +1,19 @@
 import { useState } from "react";
 import QRCodeGenerator from "./QRCodeGenerator";
 import QRCodeWithLogo from "./QRCodeWithLogo";
+import PWAInstallButton from "./components/PWAInstallButton";
+import InstallPrompt from "./components/InstallPrompt";
+import { usePWA } from "./hooks/usePWA";
 
 const App = () => {
   const [activeTab, setActiveTab] = useState("advanced");
+  const { isOnline, updateAvailable, updateApp } = usePWA();
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* PWA Install Prompt */}
+      <InstallPrompt />
+      
       {/* Header Navigation */}
       <header className="bg-white shadow-lg border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-4">
@@ -181,6 +188,39 @@ const App = () => {
           </div>
         </div>
       </footer>
+
+      {/* PWA Install Button */}
+      <PWAInstallButton />
+
+      {/* Offline Indicator */}
+      {!isOnline && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg">
+          <div className="flex items-center space-x-2">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <span>You're offline - Some features may be limited</span>
+          </div>
+        </div>
+      )}
+
+      {/* Update Available Notification */}
+      {updateAvailable && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg">
+          <div className="flex items-center space-x-3">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>New version available!</span>
+            <button
+              onClick={updateApp}
+              className="bg-white text-blue-500 px-2 py-1 rounded text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              Update
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

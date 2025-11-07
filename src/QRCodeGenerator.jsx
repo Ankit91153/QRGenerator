@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import QRCodeStyling from "qr-code-styling";
 import QRBorderPlugin from "qr-border-plugin";
+import { ADVANCED_QR_DEFAULTS, UI_LABELS } from "./constant";
 
 export default function QRCodeGenerator({
-  data: initialData = "https://blockportcandidate.dev.examroom.ai/credential?tokenURI=UW1SeDRUelJQdjdRcGNoeEFrcVVZeTFZYmRXc0x6elFScUxNUEdtTkJVZ3prcQ%3D%3D",
-  width: initialWidth = 500,
-  height: initialHeight = 500,
-  margin: initialMargin = 70,
-  image:
-    initialImage = "https://ik.imagekit.io/gqiglcuwm/logo-icon-60x60.png?updatedAt=1761738648830",
+  data: initialData = ADVANCED_QR_DEFAULTS.data,
+  width: initialWidth = ADVANCED_QR_DEFAULTS.width,
+  height: initialHeight = ADVANCED_QR_DEFAULTS.height,
+  margin: initialMargin = ADVANCED_QR_DEFAULTS.margin,
+  image: initialImage = ADVANCED_QR_DEFAULTS.image,
   licenseKey = "key",
 }) {
   // State for all dynamic properties
@@ -18,21 +18,22 @@ export default function QRCodeGenerator({
     height: initialHeight,
     margin: initialMargin,
     image: initialImage,
-    dotsColor: "#6895F4",
-    backgroundColor: "#1a1a40",
-    topText: "Unified Assessment Platform",
-    bottomText: "AI-Powered Assessments",
-    fontSize: 30,
-    imageSize: 0.4,
-    imageMargin: 10,
-    borderThickness: 60,
-    borderInnerThickness: 10,
-    borderOuterThickness: 10,
-    cornerType: "extra-rounded",
-    dotType: "dots",
-    shape: "circle",
-    errorCorrectionLevel: "H",
-    hideBackgroundDots: false,
+    dotsColor: ADVANCED_QR_DEFAULTS.dotsColor,
+    backgroundColor: ADVANCED_QR_DEFAULTS.backgroundColor,
+    topText: ADVANCED_QR_DEFAULTS.topText,
+    bottomText: ADVANCED_QR_DEFAULTS.bottomText,
+    fontSize: ADVANCED_QR_DEFAULTS.fontSize,
+    imageSize: ADVANCED_QR_DEFAULTS.imageSize,
+    imageMargin: ADVANCED_QR_DEFAULTS.imageMargin,
+    borderThickness: ADVANCED_QR_DEFAULTS.borderThickness,
+    borderInnerThickness: ADVANCED_QR_DEFAULTS.borderInnerThickness,
+    borderOuterThickness: ADVANCED_QR_DEFAULTS.borderOuterThickness,
+    cornerType: ADVANCED_QR_DEFAULTS.cornerType,
+    dotType: ADVANCED_QR_DEFAULTS.dotType,
+    shape: ADVANCED_QR_DEFAULTS.shape,
+    errorCorrectionLevel: ADVANCED_QR_DEFAULTS.errorCorrectionLevel,
+    hideBackgroundDots: ADVANCED_QR_DEFAULTS.hideBackgroundDots,
+    enableLogo: ADVANCED_QR_DEFAULTS.enableLogo,
   });
   const containerRef = useRef(null);
   const qrRef = useRef(null);
@@ -45,7 +46,6 @@ export default function QRCodeGenerator({
       height: config.height,
       margin: config.margin,
       data: config.data,
-      image: config.image,
       qrOptions: {
         errorCorrectionLevel: config.errorCorrectionLevel,
       },
@@ -65,13 +65,18 @@ export default function QRCodeGenerator({
         type: "dot",
         color: config.dotsColor,
       },
-      imageOptions: {
+    };
+
+    // Only add image and imageOptions if logo is enabled
+    if (config.enableLogo && config.image) {
+      options.image = config.image;
+      options.imageOptions = {
         crossOrigin: "anonymous",
         margin: config.imageMargin,
         imageSize: config.imageSize,
         hideBackgroundDots: config.hideBackgroundDots,
-      },
-    };
+      };
+    }
 
     const extensionOptions = {
       round: 1,
@@ -271,7 +276,7 @@ export default function QRCodeGenerator({
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Data/URL
+                      {UI_LABELS.DATA_URL}
                     </label>
                     <textarea
                       value={config.data}
@@ -287,7 +292,7 @@ export default function QRCodeGenerator({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Width
+                        {UI_LABELS.WIDTH}
                       </label>
                       <input
                         type="number"
@@ -302,7 +307,7 @@ export default function QRCodeGenerator({
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Height
+                        {UI_LABELS.HEIGHT}
                       </label>
                       <input
                         type="number"
@@ -319,7 +324,7 @@ export default function QRCodeGenerator({
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Margin:{" "}
+                      {UI_LABELS.MARGIN}:{" "}
                       <span className="text-blue-600 font-semibold">
                         {config.margin}px
                       </span>
@@ -345,10 +350,40 @@ export default function QRCodeGenerator({
                 </h3>
 
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Upload Logo
+                  {/* Enable/Disable Logo Toggle */}
+                  <div className="flex items-center space-x-3 p-4 bg-blue-50 rounded-lg">
+                    <input
+                      type="checkbox"
+                      id="enableLogo"
+                      checked={config.enableLogo}
+                      onChange={(e) =>
+                        handleConfigChange("enableLogo", e.target.checked)
+                      }
+                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                    />
+                    <label
+                      htmlFor="enableLogo"
+                      className="text-sm font-medium text-gray-700"
+                    >
+                      Enable Logo in QR Code
                     </label>
+                    <div className="ml-auto">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        config.enableLogo 
+                          ? "bg-green-100 text-green-800" 
+                          : "bg-gray-100 text-gray-800"
+                      }`}>
+                        {config.enableLogo ? "Enabled" : "Disabled"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {config.enableLogo && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Upload Logo
+                        </label>
                     <div className="relative">
                       <input
                         type="file"
@@ -399,7 +434,7 @@ export default function QRCodeGenerator({
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Logo Margin:{" "}
+                      {UI_LABELS.LOGO_MARGIN}:{" "}
                       <span className="text-blue-600 font-semibold">
                         {config.imageMargin}px
                       </span>
@@ -444,6 +479,8 @@ export default function QRCodeGenerator({
                       </span>
                     </div>
                   </div>
+                    </>
+                  )}
                 </div>
               </div>
 
